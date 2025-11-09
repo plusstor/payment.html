@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة الدفع الإلكتروني</title>
+<style>
+  body {
+    font-family: 'Tahoma', sans-serif;
+    margin: 0;
+    background-color: #000;
+    color: #fff;
+    text-align: center;
+  }
+
+  /* ===== الشريط العلوي ===== */
+  .top-bar {
+    background: linear-gradient(270deg, red, blue);
+    background-size: 400% 400%;
+    animation: gradientPulse 5s ease infinite;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+  }
+
+  @keyframes gradientPulse {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ===== شبكة البطاقات ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .card {
+    background-color: #111;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(255,0,0,0.3);
+    padding: 10px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    animation: pulseBorder 2s infinite;
+    transition: transform 0.2s;
+  }
+
+  .card:hover {
+    transform: scale(1.05);
+  }
+
+  @keyframes pulseBorder {
+    0% { border-color: red; }
+    50% { border-color: blue; }
+    100% { border-color: red; }
+  }
+
+  .card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 0 10px red;
+    animation: pulseImage 2s infinite;
+  }
+
+  @keyframes pulseImage {
+    0%, 100% { box-shadow: 0 0 10px red; }
+    50% { box-shadow: 0 0 10px blue; }
+  }
+
+  .card-title {
+    margin-top: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #fff;
+  }
+
+  /* ===== الصفحة الداخلية ===== */
+  .section-page {
+    display: none;
+    padding: 15px;
+  }
+
+  .back-bar {
+    background: linear-gradient(90deg, #ff0000, #0033ff);
+    background-size: 400% 400%;
+    animation: gradientPulse 5s ease infinite;
+    color: white;
+    padding: 14px;
+    font-size: 20px;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(255,255,255,0.2);
+  }
+
+  /* السهم الأبيض */
+  .back-arrow {
+    position: absolute;
+    left: 15px;
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 15px solid white;
+    transform: rotate(180deg);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .back-arrow:hover {
+    transform: rotate(180deg) scale(1.1);
+  }
+
+  input {
+    display: block;
+    width: 85%;
+    margin: 12px auto;
+    padding: 12px;
+    border-radius: 30px;
+    border: none;
+    background: #fff;
+    color: #000;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  button {
+    background: linear-gradient(90deg, red, blue);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 30px;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #fff;
+  }
+
+  .note {
+    font-size: 14px;
+    color: #ffb6c1;
+    margin-top: 15px;
+  }
+
+  .warning {
+    color: #ff4d4d;
+    font-size: 14px;
+    margin-top: -5px;
+  }
+
+  #price {
+    background: #111;
+    color: #ffd700;
+    font-weight: bold;
+  }
+
+  h3 {
+    margin-top: 10px;
+    font-size: 20px;
+    color: #fff;
+  }
+
+  /* ===== رسائل الإشعار الجديدة (Toast) ===== */
+  .toast-message {
+    /* الأصفر البرتقالي لرسائل الإدخال */
+    background: linear-gradient(90deg, #ff8c00, #ffa500); 
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    position: fixed; 
+    top: -100px; 
+    right: 50%;
+    transform: translateX(50%);
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    text-align: center;
+    min-width: 250px;
+    transition: top 0.5s ease-out, opacity 0.5s ease;
+    opacity: 0;
+  }
+
+  /* تنسيق خاص لرسالة الرصيد غير الكافي (نفس التصميم لكن باللون الأحمر) */
+  #error-message-insufficient {
+    background: linear-gradient(90deg, #d32f2f, #f44336); /* أحمر */
+    animation: flash 1s infinite alternate; 
+  }
+
+  .toast-message.show {
+    top: 20px; /* تنزل إلى داخل الشاشة */
+    opacity: 1;
+  }
+  
+  @keyframes flash {
+    from { opacity: 1; }
+    to { opacity: 0.8; }
+  }
+</style>
+</head>
+<body>
+
+<div id="error-message-address" class="toast-message">ادخل عنوان المحفظة / الآيبان</div>
+<div id="error-message-quantity" class="toast-message">ادخل الكمية</div>
+<div id="error-message-insufficient" class="toast-message">رصيدك غير كاف</div>
+
+
+<div id="main-bar" class="top-bar">💳 قائمة الدفع الإلكتروني</div>
+
+<div id="main-page" class="grid">
+  <div class="card" onclick="openSection('USDT-TRC20')">
+    <img src="ضع هنا الصورة" alt="USDT-TRC20">
+    <div class="card-title">USDT-TRC20</div>
+  </div>
+  <div class="card" onclick="openSection('USDT-BEP20')">
+    <img src="ضع هنا الصورة" alt="USDT-BEP20">
+    <div class="card-title">USDT-BEP20</div>
+  </div>
+  <div class="card" onclick="openSection('PAYEER')">
+    <img src="ضع هنا الصورة" alt="PAYEER">
+    <div class="card-title">PAYEER</div>
+  </div>
+  <div class="card" onclick="openSection('BINANCE')">
+    <img src="ضع هنا الصورة" alt="BINANCE">
+    <div class="card-title">BINANCE</div>
+  </div>
+  <div class="card" onclick="openSection('بنك تركيا')">
+    <img src="ضع هنا الصورة" alt="بنك تركيا">
+    <div class="card-title">بنك تركيا</div>
+  </div>
+  <div class="card" onclick="openSection('بنك شام كاش سوريا')">
+    <img src="ضع هنا الصورة" alt="بنك شام كاش سوريا">
+    <div class="card-title">بنك شام كاش سوريا</div>
+  </div>
+  <div class="card" onclick="openSection('زين كاش العراق')">
+    <img src="ضع هنا الصورة" alt="زين كاش العراق">
+    <div class="card-title">زين كاش العراق</div>
+  </div>
+  <div class="card" onclick="openSection('زين كاش الاردن')">
+    <img src="ضع هنا الصورة" alt="زين كاش الاردن">
+    <div class="card-title">زين كاش الاردن</div>
+  </div>
+  <div class="card" onclick="openSection('ويش مني لبنان')">
+    <img src="ضع هنا الصورة" alt="ويش مني لبنان">
+    <div class="card-title">ويش مني لبنان</div>
+  </div>
+  <div class="card" onclick="openSection('سيريتيل كاش سوريا')">
+    <img src="ضع هنا الصورة" alt="سيريتيل كاش سوريا">
+    <div class="card-title">سيريتيل كاش سوريا</div>
+  </div>
+  <div class="card" onclick="openSection('بنك الراجحي السعودية')">
+    <img src="ضع هنا الصورة" alt="بنك الراجحي السعودية">
+    <div class="card-title">بنك الراجحي السعودية</div>
+  </div>
+  <div class="card" onclick="openSection('بنك ابو ظبي')">
+    <img src="ضع هنا الصورة" alt="بنك ابو ظبي">
+    <div class="card-title">بنك ابو ظبي</div>
+  </div>
+  <div class="card" onclick="openSection('بنك البلاد')">
+    <img src="ضع هنا الصورة" alt="بنك البلاد">
+    <div class="card-title">بنك البلاد</div>
+  </div>
+  <div class="card" onclick="openSection('بنك صفوة الاردن')">
+    <img src="ضع هنا الصورة" alt="بنك صفوة الاردن">
+    <div class="card-title">بنك صفوة الاردن</div>
+  </div>
+  <div class="card" onclick="openSection('بنك فلسطين')">
+    <img src="ضع هنا الصورة" alt="بنك فلسطين">
+    <div class="card-title">بنك فلسطين</div>
+  </div>
+</div>
+
+<div id="section-page" class="section-page">
+  <div class="back-bar">
+    <div class="back-arrow" onclick="goBack()"></div>
+    <div id="section-title"></div>
+  </div>
+
+  <br>
+  <img src="ضع هنا الصورة" style="width:130px; border-radius:15px; box-shadow:0 0 15px red;">
+  <h3 id="app-name">اسم التطبيق</h3>
+
+  <div id="wallet-fields"></div>
+
+  <input id="quantity" type="number" placeholder="الكمية">
+  <div id="quantity-warning" class="warning"></div>
+
+  <input id="price" type="text" placeholder="السعر بالدولار" readonly>
+
+  <button onclick="handlePurchase()">شراء</button>
+  <div class="note">🥰 هذا المنتج يعمل بشكل يدوي، يرجى التحلي بالصبر</div>
+</div>
+
+<script>
+  const minQty = 1000;
+  const maxQty = 100000;
+  const pricePerThousand = 20; // يمكنك تعديل سعر الألف من هنا
+  
+  // تعريف عناصر رسائل الإشعار
+  const errorAddress = document.getElementById("error-message-address");
+  const errorQuantity = document.getElementById("error-message-quantity");
+  const errorInsufficient = document.getElementById("error-message-insufficient");
+  let currentToastTimeout = null; 
+
+  // دالة لإظهار إشعار معين (Toast)
+  function showToast(element) {
+    hideAllToasts();
+    
+    element.classList.add('show');
+
+    if (currentToastTimeout) {
+      clearTimeout(currentToastTimeout);
+    }
+
+    currentToastTimeout = setTimeout(() => {
+      element.classList.remove('show');
+    }, 5000);
+  }
+
+  // دالة لإخفاء جميع الإشعارات
+  function hideAllToasts() {
+    errorAddress.classList.remove('show');
+    errorQuantity.classList.remove('show');
+    errorInsufficient.classList.remove('show');
+  }
+
+  // ** دالة التحقق من الشراء **
+  function handlePurchase() {
+    hideAllToasts();
+
+    // 1. تحديد حقول الإدخال المطلوبة بناءً على طبيعة الدفع
+    const isBankOrCash = document.getElementById("section-title").innerText.includes("بنك") || 
+                         document.getElementById("section-title").innerText.includes("كاش");
+    
+    let addressInput = null;
+    let nameInput = null;
+
+    if (isBankOrCash) {
+        // إذا كان بنك أو كاش، نحتاج الآيبان/العنوان واسم صاحب الحساب
+        const inputs = document.querySelectorAll('#wallet-fields input');
+        addressInput = inputs[0]; // الآيبان/العنوان
+        nameInput = inputs[1];    // اسم صاحب الحساب
+    } else {
+        // محفظة عادية، نحتاج عنوان المحفظة فقط
+        addressInput = document.querySelector('#wallet-fields input');
+    }
+
+    const quantityValue = document.getElementById("quantity").value.trim();
+
+    // 2. التحقق من إدخال عنوان المحفظة/الآيبان
+    if (!addressInput || !addressInput.value.trim()) {
+        errorAddress.innerText = "ادخل عنوان المحفظة / الآيبان";
+        showToast(errorAddress);
+        return;
+    }
+    
+    // 3. التحقق من إدخال اسم صاحب الحساب (فقط للبنوك والكاش)
+    if (isBankOrCash && (!nameInput || !nameInput.value.trim())) {
+        errorAddress.innerText = "ادخل اسم صاحب الحساب";
+        showToast(errorAddress);
+        return;
+    }
+
+    // 4. التحقق من الكمية
+    if (!quantityValue || parseFloat(quantityValue) <= 0 || isNaN(parseFloat(quantityValue))) {
+        showToast(errorQuantity);
+        return;
+    }
+
+    // 5. إذا تم إدخال كل شيء: إظهار رسالة "رصيدك غير كاف"
+    showToast(errorInsufficient);
+  }
+  
+  // دوال عرض الصفحات
+  function openSection(name) {
+    document.getElementById("main-page").style.display = "none";
+    document.getElementById("section-page").style.display = "block";
+    document.getElementById("main-bar").style.display = "none";
+    document.getElementById("section-title").innerText = name;
+    document.getElementById("app-name").innerText = name;
+
+    const walletFields = document.getElementById("wallet-fields");
+    if (name.includes("بنك") || name.includes("كاش")) {
+      walletFields.innerHTML = `
+        <input type="text" placeholder="الآيبان أو رقم المحفظة">
+        <input type="text" placeholder="اسم صاحب الحساب">
+      `;
+    } else {
+      walletFields.innerHTML = `<input type="text" placeholder="عنوان المحفظة">`;
+    }
+
+    document.getElementById("quantity").value = "";
+    document.getElementById("quantity-warning").innerText = "";
+    document.getElementById("price").value = "";
+    hideAllToasts(); // إخفاء الإشعارات عند فتح صفحة جديدة
+  }
+
+  function goBack() {
+    document.getElementById("main-page").style.display = "grid";
+    document.getElementById("section-page").style.display = "none";
+    document.getElementById("main-bar").style.display = "block";
+    hideAllToasts(); // إخفاء الإشعارات عند الرجوع
+  }
+
+  const quantityInput = document.getElementById("quantity");
+  const priceField = document.getElementById("price");
+  const warning = document.getElementById("quantity-warning");
+
+  function calculatePrice() {
+    hideAllToasts(); // إخفاء الإشعار عند الكتابة في الكمية
+
+    const qty = parseInt(quantityInput.value);
+
+    if (isNaN(qty)) {
+      priceField.value = "";
+      return;
+    }
+
+    if (qty < minQty) {
+      warning.innerText = "⚠️ أقل كمية هي " + minQty;
+      priceField.value = "";
+    } else if (qty > maxQty) {
+      warning.innerText = "⚠️ الحد الأقصى هو " + maxQty;
+      priceField.value = "";
+    } else {
+      warning.innerText = "";
+      let total = (qty / 1000) * pricePerThousand;
+      priceField.value = total.toFixed(2) + " $";
+    }
+  }
+
+  quantityInput.addEventListener("input", calculatePrice);
+</script>
+
+</body>
+</html>
